@@ -1,0 +1,328 @@
+* {
+    box-sizing: border-box;
+  }
+  
+  :root {
+    --bg: #ececec;
+    --panel: #efefef;
+    --blue: #0243aa;
+    --border: #2f2f2f;
+    --display: #dfe1f1;
+    --green: #35ef45;
+    --red: #ff4747;
+    --gray: #d8d8d8;
+    --text: #111111;
+  }
+  
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 18px 10px;
+  }
+  
+  .app-shell {
+    width: 100%;
+    max-width: 860px;
+  }
+  
+  .screen {
+    display: none;
+  }
+  
+  .screen.active {
+    display: block;
+  }
+  
+  .top-bar,
+  .bottom-bar {
+    background: var(--blue);
+    color: #ffffff;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 2px;
+    font-size: 1.1rem;
+  }
+  
+  .menu-layout,
+  .screen-body {
+    background: var(--panel);
+    border-left: 1px solid #d6d6d6;
+    border-right: 1px solid #d6d6d6;
+  }
+  
+  .menu-layout {
+    min-height: 500px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .menu-tile {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 32px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+  }
+  
+  .menu-tile:first-child {
+    border-right: 12px solid #e1e1e1;
+  }
+  
+  .menu-title {
+    font-size: 4rem;
+    font-weight: 400;
+  }
+  
+  .menu-arrow {
+    font-size: 10rem;
+    line-height: 1;
+    font-weight: bold;
+    text-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+    -webkit-text-stroke: 5px var(--border);
+  }
+  
+  .menu-arrow-up {
+    color: var(--green);
+  }
+  
+  .menu-arrow-down {
+    color: var(--red);
+  }
+  
+  .screen-body {
+    min-height: 500px;
+    padding: 26px;
+  }
+  
+  .toolbar {
+    display: grid;
+    grid-template-columns: 110px 1fr 110px;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  
+  .toolbar-spacer {
+    height: 1px;
+  }
+  
+  .screen-title {
+    margin: 0;
+    text-align: center;
+    font-size: 2.4rem;
+    font-weight: 400;
+  }
+  
+  .small-btn {
+    border: 3px solid var(--border);
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  
+  .timer-card {
+    position: relative;
+    background: var(--display);
+    border: 6px solid var(--border);
+    border-radius: 32px;
+    padding: 28px 28px 18px;
+    min-height: 176px;
+    margin-bottom: 26px;
+  }
+  
+  .timer-main {
+    font-size: 6rem;
+    line-height: 1;
+    letter-spacing: 4px;
+    text-align: center;
+    color: #000000;
+  }
+  
+  .timer-ms {
+    position: absolute;
+    right: 30px;
+    bottom: 14px;
+    font-size: 1.9rem;
+    color: #222222;
+  }
+  
+  .action-row {
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+  
+  .action-btn {
+    min-width: 185px;
+    min-height: 92px;
+    border: 6px solid var(--border);
+    border-radius: 18px;
+    font-size: 2rem;
+    cursor: pointer;
+    color: #000000;
+  }
+  
+  .start-btn {
+    background: var(--green);
+  }
+  
+  .pause-btn {
+    background: var(--gray);
+  }
+  
+  .clear-btn {
+    background: var(--red);
+  }
+  
+  .status-message {
+    min-height: 28px;
+    margin: 18px 0 0;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #333333;
+  }
+  
+  .keypad {
+    max-width: 600px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  
+  .keypad-btn {
+    min-height: 84px;
+    border: 5px solid var(--border);
+    border-radius: 18px;
+    background: #ffffff;
+    color: #111111;
+    font-size: 2rem;
+    cursor: pointer;
+  }
+  
+  .keypad-secondary {
+    background: var(--gray);
+    font-size: 1.7rem;
+  }
+  
+  .keypad-set {
+    background: var(--green);
+    font-size: 1.9rem;
+  }
+  
+  @media (max-width: 768px) {
+    .menu-layout {
+      grid-template-columns: 1fr;
+    }
+  
+    .menu-tile:first-child {
+      border-right: none;
+      border-bottom: 12px solid #e1e1e1;
+    }
+  
+    .menu-title {
+      font-size: 3rem;
+    }
+  
+    .menu-arrow {
+      font-size: 7.5rem;
+      -webkit-text-stroke: 4px var(--border);
+    }
+  
+    .timer-main {
+      font-size: 4.2rem;
+      letter-spacing: 2px;
+    }
+  
+    .timer-ms {
+      font-size: 1.4rem;
+      right: 22px;
+    }
+  
+    .action-btn {
+      min-width: 150px;
+      min-height: 80px;
+      font-size: 1.7rem;
+    }
+  }
+  
+  @media (max-width: 540px) {
+    body {
+      padding: 10px 6px;
+    }
+  
+    .screen-body {
+      padding: 16px;
+    }
+  
+    .toolbar {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  
+    .screen-title {
+      font-size: 2rem;
+    }
+  
+    .small-btn {
+      width: 100%;
+    }
+  
+    .timer-card {
+      min-height: 150px;
+      padding: 22px 16px 16px;
+    }
+  
+    .timer-main {
+      font-size: 2.9rem;
+      letter-spacing: 1px;
+    }
+  
+    .timer-ms {
+      position: static;
+      text-align: center;
+      margin-top: 8px;
+      font-size: 1.1rem;
+    }
+  
+    .action-btn {
+      width: 100%;
+      min-width: 100%;
+    }
+  
+    .keypad {
+      gap: 10px;
+    }
+  
+    .keypad-btn {
+      min-height: 68px;
+      font-size: 1.6rem;
+    }
+  
+    .menu-title {
+      font-size: 2.3rem;
+    }
+  
+    .menu-arrow {
+      font-size: 5.8rem;
+    }
+  }
