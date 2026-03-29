@@ -7,68 +7,68 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="app-shell">
-    <section id="menuScreen" class="screen active">
-      <div class="top-bar">www.online-stopwatch.com</div>
+  <main class="app">
+    <section class="screen screen-menu active" id="menuScreen">
+      <div class="brand-bar">www.online-stopwatch.com</div>
 
-      <div class="menu-layout">
-        <button id="openStopwatchBtn" class="menu-tile" type="button" aria-label="Open Stopwatch">
-          <span class="menu-title">Stopwatch</span>
-          <span class="menu-arrow menu-arrow-up">↑</span>
+      <div class="menu-panel">
+        <button class="menu-option" id="goStopwatch" type="button" aria-label="Open stopwatch">
+          <span class="menu-label">Stopwatch</span>
+          <span class="menu-icon up">↑</span>
         </button>
 
-        <button id="openCountdownBtn" class="menu-tile" type="button" aria-label="Open Countdown">
-          <span class="menu-title">Countdown</span>
-          <span class="menu-arrow menu-arrow-down">↓</span>
+        <button class="menu-option" id="goCountdown" type="button" aria-label="Open countdown">
+          <span class="menu-label">Countdown</span>
+          <span class="menu-icon down">↓</span>
         </button>
       </div>
 
       <div class="bottom-bar"></div>
     </section>
 
-    <section id="stopwatchScreen" class="screen">
-      <div class="top-bar">www.online-stopwatch.com</div>
+    <section class="screen screen-stopwatch" id="stopwatchScreen" aria-hidden="true">
+      <div class="brand-bar">www.online-stopwatch.com</div>
 
       <div class="screen-body">
         <div class="toolbar">
-          <button id="stopwatchBackBtn" class="small-btn" type="button">Back</button>
+          <button class="small-btn" id="stopwatchBackBtn" type="button">Back</button>
           <h1 class="screen-title">Stopwatch</h1>
           <div class="toolbar-spacer"></div>
         </div>
 
-        <div class="timer-card">
-          <div id="stopwatchMainDisplay" class="timer-main">00:00:00</div>
-          <div id="stopwatchMsDisplay" class="timer-ms">000</div>
+        <div class="display-card">
+          <div class="time-main" id="stopwatchMainDisplay">00:00:00</div>
+          <div class="time-ms" id="stopwatchMsDisplay">000</div>
         </div>
 
-        <div class="action-row">
-          <button id="stopwatchStartBtn" class="action-btn start-btn" type="button">Start</button>
-          <button id="stopwatchPauseBtn" class="action-btn pause-btn" type="button">Pause</button>
-          <button id="stopwatchClearBtn" class="action-btn clear-btn" type="button">Clear</button>
+        <div class="controls">
+          <button class="action-btn start" id="stopwatchStartBtn" type="button">Start</button>
+          <button class="action-btn neutral" id="stopwatchPauseBtn" type="button">Pause</button>
+          <button class="action-btn clear" id="stopwatchClearBtn" type="button">Clear</button>
         </div>
 
-        <p id="stopwatchStatus" class="status-message"></p>
+        <p class="status-message" id="stopwatchStatus"></p>
       </div>
 
       <div class="bottom-bar"></div>
     </section>
 
-    <section id="countdownSetupScreen" class="screen">
-      <div class="top-bar">www.online-stopwatch.com</div>
+    <section class="screen screen-countdown-setup" id="countdownSetupScreen" aria-hidden="true">
+      <div class="brand-bar">www.online-stopwatch.com</div>
 
       <div class="screen-body">
         <div class="toolbar">
-          <button id="countdownSetupBackBtn" class="small-btn" type="button">Back</button>
+          <button class="small-btn" id="countdownSetupBackBtn" type="button">Back</button>
           <h1 class="screen-title">Countdown</h1>
           <div class="toolbar-spacer"></div>
         </div>
 
-        <div class="timer-card">
-          <div id="countdownSetupMainDisplay" class="timer-main">00:00:00</div>
-          <div class="timer-ms">000</div>
+        <div class="display-card">
+          <div class="time-main" id="countdownSetupMainDisplay">00:00:00</div>
+          <div class="time-ms">000</div>
         </div>
 
-        <div id="keypad" class="keypad">
+        <div class="keypad" id="keypad">
           <button class="keypad-btn" type="button" data-digit="1">1</button>
           <button class="keypad-btn" type="button" data-digit="2">2</button>
           <button class="keypad-btn" type="button" data-digit="3">3</button>
@@ -78,40 +78,39 @@
           <button class="keypad-btn" type="button" data-digit="7">7</button>
           <button class="keypad-btn" type="button" data-digit="8">8</button>
           <button class="keypad-btn" type="button" data-digit="9">9</button>
-
-          <button id="countdownSetupClearBtn" class="keypad-btn keypad-secondary" type="button">Clear</button>
+          <button class="keypad-btn wide neutral-dark" id="countdownClearSetupBtn" type="button">Clear</button>
           <button class="keypad-btn" type="button" data-digit="0">0</button>
-          <button id="countdownSetBtn" class="keypad-btn keypad-set" type="button">Set</button>
+          <button class="keypad-btn wide set" id="countdownSetBtn" type="button">Set</button>
         </div>
 
-        <p id="countdownSetupStatus" class="status-message"></p>
+        <p class="status-message" id="countdownSetupStatus"></p>
       </div>
 
       <div class="bottom-bar"></div>
     </section>
 
-    <section id="countdownRunningScreen" class="screen">
-      <div class="top-bar">www.online-stopwatch.com</div>
+    <section class="screen screen-countdown-running" id="countdownRunScreen" aria-hidden="true">
+      <div class="brand-bar">www.online-stopwatch.com</div>
 
       <div class="screen-body">
         <div class="toolbar">
-          <button id="countdownRunningBackBtn" class="small-btn" type="button">Back</button>
+          <button class="small-btn" id="countdownRunBackBtn" type="button">Back</button>
           <h1 class="screen-title">Countdown</h1>
           <div class="toolbar-spacer"></div>
         </div>
 
-        <div class="timer-card">
-          <div id="countdownRunningMainDisplay" class="timer-main">00:00:00</div>
-          <div id="countdownRunningMsDisplay" class="timer-ms">000</div>
+        <div class="display-card">
+          <div class="time-main" id="countdownRunMainDisplay">00:00:00</div>
+          <div class="time-ms" id="countdownRunMsDisplay">000</div>
         </div>
 
-        <div class="action-row">
-          <button id="countdownStartBtn" class="action-btn start-btn" type="button">Start</button>
-          <button id="countdownPauseBtn" class="action-btn pause-btn" type="button">Pause</button>
-          <button id="countdownClearBtn" class="action-btn clear-btn" type="button">Clear</button>
+        <div class="controls">
+          <button class="action-btn start" id="countdownStartBtn" type="button">Start</button>
+          <button class="action-btn neutral" id="countdownPauseBtn" type="button">Pause</button>
+          <button class="action-btn clear" id="countdownClearRunBtn" type="button">Clear</button>
         </div>
 
-        <p id="countdownRunningStatus" class="status-message"></p>
+        <p class="status-message" id="countdownRunStatus"></p>
       </div>
 
       <div class="bottom-bar"></div>

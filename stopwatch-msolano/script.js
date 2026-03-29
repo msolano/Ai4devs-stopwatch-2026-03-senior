@@ -1,253 +1,343 @@
-// DOM Elements
-const screens = {
-    menu: document.getElementById('menu-screen'),
-    stopwatch: document.getElementById('stopwatch-screen'),
-    cdSetup: document.getElementById('countdown-setup-screen'),
-    cdRunning: document.getElementById('countdown-running-screen')
-};
-
-// --- Navigation Logic ---
-function showScreen(screenName) {
-    Object.values(screens).forEach(screen => screen.classList.add('hidden'));
-    screens[screenName].classList.remove('hidden');
-}
-
-document.getElementById('btn-select-stopwatch').addEventListener('click', () => showScreen('stopwatch'));
-document.getElementById('btn-select-countdown').addEventListener('click', () => showScreen('cdSetup'));
-
-document.querySelectorAll('.btn-back').forEach(btn => {
-    btn.addEventListener('click', () => {
-        stopwatch.pause();
-        stopwatch.reset();
-        countdown.pause();
-        countdown.reset();
-        cdBuffer = "";
-        updateCdSetupDisplay();
-        showScreen('menu');
-    });
-});
-
-// --- Formatting Utilities ---
-function pad(num, size = 2) {
-    return num.toString().padStart(size, '0');
-}
-
-function formatTime(ms) {
-    const totalSeconds = Math.floor(ms / 1000);
+const STATES = {
+    MENU: "menu",
+    STOPWATCH: "stopwatch",
+    COUNTDOWN_SETUP: "countdown-setup",
+    COUNTDOWN_RUNNING: "countdown-running"
+  };
+  
+  let currentState = STATES.MENU;
+  
+  let stopwatchElapsedMs = 0;
+  let countdownInitialMs = 0;
+  let countdownRemainingMs = 0;
+  let countdownInputBuffer = "";
+  
+  let stopwatchRunning = false;
+  let countdownRunning = false;
+  
+  let stopwatchIntervalId = null;
+  let countdownIntervalId = null;
+  let stopwatchLastTick = 0;
+  let countdownLastTick = 0;
+  
+  const menuScreen = document.getElementById("menuScreen");
+  const stopwatchScreen = document.getElementById("stopwatchScreen");
+  const countdownSetupScreen = document.getElementById("countdownSetupScreen");
+  const countdownRunScreen = document.getElementById("countdownRunScreen");
+  
+  const goStopwatch = document.getElementById("goStopwatch");
+  const goCountdown = document.getElementById("goCountdown");
+  
+  const stopwatchBackBtn = document.getElementById("stopwatchBackBtn");
+  const stopwatchStartBtn = document.getElementById("stopwatchStartBtn");
+  const stopwatchPauseBtn = document.getElementById("stopwatchPauseBtn");
+  const stopwatchClearBtn = document.getElementById("stopwatchClearBtn");
+  const stopwatchMainDisplay = document.getElementById("stopwatchMainDisplay");
+  const stopwatchMsDisplay = document.getElementById("stopwatchMsDisplay");
+  const stopwatchStatus = document.getElementById("stopwatchStatus");
+  
+  const countdownSetupBackBtn = document.getElementById("countdownSetupBackBtn");
+  const countdownSetBtn = document.getElementById("countdownSetBtn");
+  const countdownClearSetupBtn = document.getElementById("countdownClearSetupBtn");
+  const countdownSetupMainDisplay = document.getElementById("countdownSetupMainDisplay");
+  const countdownSetupStatus = document.getElementById("countdownSetupStatus");
+  const keypad = document.getElementById("keypad");
+  
+  const countdownRunBackBtn = document.getElementById("countdownRunBackBtn");
+  const countdownStartBtn = document.getElementById("countdownStartBtn");
+  const countdownPauseBtn = document.getElementById("countdownPauseBtn");
+  const countdownClearRunBtn = document.getElementById("countdownClearRunBtn");
+  const countdownRunMainDisplay = document.getElementById("countdownRunMainDisplay");
+  const countdownRunMsDisplay = document.getElementById("countdownRunMsDisplay");
+  const countdownRunStatus = document.getElementById("countdownRunStatus");
+  
+  function pad(value, length = 2) {
+    return String(value).padStart(length, "0");
+  }
+  
+  function formatMilliseconds(totalMilliseconds) {
+    const safeMs = Math.max(0, totalMilliseconds);
+    const totalSeconds = Math.floor(safeMs / 1000);
+    const milliseconds = safeMs % 1000;
+  
     const hours = Math.floor(totalSeconds / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
-    const milliseconds = ms % 1000;
-
+  
     return {
-        main: `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`,
-        ms: pad(milliseconds, 3)
+      main: `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`,
+      ms: pad(milliseconds, 3)
     };
-}
-
-// --- Core Timer Engine ---
-class Timer {
-    constructor(updateCallback, onComplete = null) {
-        this.startTime = 0;
-        this.elapsed = 0;
-        this.intervalId = null;
-        this.isRunning = false;
-        this.updateCallback = updateCallback;
-        
-        // Countdown specific
-        this.isCountdown = false;
-        this.targetDuration = 0;
-        this.onComplete = onComplete;
+  }
+  
+  function bufferToMilliseconds(buffer) {
+    const digits = buffer.replace(/\D/g, "").slice(-6);
+    const padded = digits.padStart(6, "0");
+  
+    const hours = Number(padded.slice(0, 2));
+    const minutes = Number(padded.slice(2, 4));
+    const seconds = Number(padded.slice(4, 6));
+  
+    return ((hours * 60 * 60) + (minutes * 60) + seconds) * 1000;
+  }
+  
+  function showScreen(state) {
+    currentState = state;
+  
+    menuScreen.classList.toggle("active", state === STATES.MENU);
+    stopwatchScreen.classList.toggle("active", state === STATES.STOPWATCH);
+    countdownSetupScreen.classList.toggle("active", state === STATES.COUNTDOWN_SETUP);
+    countdownRunScreen.classList.toggle("active", state === STATES.COUNTDOWN_RUNNING);
+  
+    menuScreen.setAttribute("aria-hidden", state !== STATES.MENU);
+    stopwatchScreen.setAttribute("aria-hidden", state !== STATES.STOPWATCH);
+    countdownSetupScreen.setAttribute("aria-hidden", state !== STATES.COUNTDOWN_SETUP);
+    countdownRunScreen.setAttribute("aria-hidden", state !== STATES.COUNTDOWN_RUNNING);
+  }
+  
+  function updateStopwatchDisplay() {
+    const formatted = formatMilliseconds(stopwatchElapsedMs);
+    stopwatchMainDisplay.textContent = formatted.main;
+    stopwatchMsDisplay.textContent = formatted.ms;
+  }
+  
+  function updateCountdownSetupDisplay() {
+    const previewMs = bufferToMilliseconds(countdownInputBuffer);
+    const formatted = formatMilliseconds(previewMs);
+    countdownSetupMainDisplay.textContent = formatted.main;
+  }
+  
+  function updateCountdownRunDisplay() {
+    const formatted = formatMilliseconds(countdownRemainingMs);
+    countdownRunMainDisplay.textContent = formatted.main;
+    countdownRunMsDisplay.textContent = formatted.ms;
+  }
+  
+  function setStopwatchStatus(message) {
+    stopwatchStatus.textContent = message;
+  }
+  
+  function setCountdownSetupStatus(message) {
+    countdownSetupStatus.textContent = message;
+  }
+  
+  function setCountdownRunStatus(message) {
+    countdownRunStatus.textContent = message;
+  }
+  
+  function clearStopwatchInterval() {
+    if (stopwatchIntervalId !== null) {
+      clearInterval(stopwatchIntervalId);
+      stopwatchIntervalId = null;
     }
-
-    start() {
-        if (this.isRunning) return;
-        
-        // If countdown finished, don't restart
-        if (this.isCountdown && this.targetDuration - this.elapsed <= 0) return;
-
-        this.isRunning = true;
-        this.startTime = Date.now() - this.elapsed;
-        this.tick();
+  }
+  
+  function clearCountdownInterval() {
+    if (countdownIntervalId !== null) {
+      clearInterval(countdownIntervalId);
+      countdownIntervalId = null;
     }
-
-    pause() {
-        if (!this.isRunning) return;
-        this.isRunning = false;
-        cancelAnimationFrame(this.intervalId);
-        this.elapsed = Date.now() - this.startTime;
-        this.updateCallback(this.getCurrentTime());
+  }
+  
+  function stopAllTimers() {
+    clearStopwatchInterval();
+    clearCountdownInterval();
+    stopwatchRunning = false;
+    countdownRunning = false;
+  }
+  
+  function goToMenu() {
+    stopAllTimers();
+    setStopwatchStatus("");
+    setCountdownSetupStatus("");
+    setCountdownRunStatus("");
+    showScreen(STATES.MENU);
+  }
+  
+  function openStopwatch() {
+    stopAllTimers();
+    stopwatchElapsedMs = 0;
+    updateStopwatchDisplay();
+    setStopwatchStatus("");
+    showScreen(STATES.STOPWATCH);
+  }
+  
+  function openCountdownSetup() {
+    stopAllTimers();
+    countdownInputBuffer = "";
+    countdownInitialMs = 0;
+    countdownRemainingMs = 0;
+    updateCountdownSetupDisplay();
+    setCountdownSetupStatus("");
+    showScreen(STATES.COUNTDOWN_SETUP);
+  }
+  
+  function openCountdownRun() {
+    stopAllTimers();
+    countdownRemainingMs = countdownInitialMs;
+    updateCountdownRunDisplay();
+    setCountdownRunStatus("");
+    showScreen(STATES.COUNTDOWN_RUNNING);
+  }
+  
+  function startStopwatch() {
+    if (stopwatchRunning) {
+      return;
     }
-
-    reset() {
-        this.isRunning = false;
-        cancelAnimationFrame(this.intervalId);
-        this.elapsed = 0;
-        this.startTime = Date.now();
-        this.updateCallback(this.getCurrentTime());
+  
+    clearStopwatchInterval();
+    stopwatchRunning = true;
+    stopwatchLastTick = Date.now();
+    setStopwatchStatus("");
+  
+    stopwatchIntervalId = setInterval(() => {
+      const now = Date.now();
+      const delta = now - stopwatchLastTick;
+      stopwatchLastTick = now;
+      stopwatchElapsedMs += delta;
+      updateStopwatchDisplay();
+    }, 10);
+  }
+  
+  function pauseStopwatch() {
+    if (!stopwatchRunning) {
+      return;
     }
-
-    tick() {
-        if (!this.isRunning) return;
-
-        this.elapsed = Date.now() - this.startTime;
-        let currentTime = this.getCurrentTime();
-
-        if (this.isCountdown && currentTime <= 0) {
-            this.elapsed = this.targetDuration; // clamp to exactly target
-            this.isRunning = false;
-            this.updateCallback(0);
-            if (this.onComplete) this.onComplete();
-            return;
-        }
-
-        this.updateCallback(currentTime);
-        this.intervalId = requestAnimationFrame(() => this.tick());
+  
+    clearStopwatchInterval();
+    stopwatchRunning = false;
+    setStopwatchStatus("Paused.");
+  }
+  
+  function clearStopwatch() {
+    clearStopwatchInterval();
+    stopwatchRunning = false;
+    stopwatchElapsedMs = 0;
+    updateStopwatchDisplay();
+    setStopwatchStatus("");
+  }
+  
+  function appendCountdownDigit(digit) {
+    if (!/^\d$/.test(digit)) {
+      return;
     }
-
-    getCurrentTime() {
-        if (this.isCountdown) {
-            let remaining = this.targetDuration - this.elapsed;
-            return remaining > 0 ? remaining : 0;
-        }
-        return this.elapsed;
+  
+    if (countdownInputBuffer.length >= 6) {
+      countdownInputBuffer = countdownInputBuffer.slice(1);
     }
-
-    setupCountdown(ms) {
-        this.isCountdown = true;
-        this.targetDuration = ms;
-        this.reset();
+  
+    countdownInputBuffer += digit;
+    updateCountdownSetupDisplay();
+    setCountdownSetupStatus("");
+  }
+  
+  function clearCountdownSetup() {
+    countdownInputBuffer = "";
+    updateCountdownSetupDisplay();
+    setCountdownSetupStatus("");
+  }
+  
+  function confirmCountdownSetup() {
+    const configuredMs = bufferToMilliseconds(countdownInputBuffer);
+  
+    if (configuredMs <= 0) {
+      setCountdownSetupStatus("Please enter a valid countdown time.");
+      return;
     }
-}
-
-// --- Stopwatch Implementation ---
-const swMainDisplay = document.getElementById('sw-time');
-const swMsDisplay = document.getElementById('sw-ms');
-const swBtnStart = document.getElementById('sw-start');
-const swBtnPause = document.getElementById('sw-pause');
-
-const stopwatch = new Timer((timeMs) => {
-    const formatted = formatTime(timeMs);
-    swMainDisplay.textContent = formatted.main;
-    swMsDisplay.textContent = formatted.ms;
-});
-
-function toggleSwControls(running) {
-    if (running) {
-        swBtnStart.classList.add('hidden');
-        swBtnPause.classList.remove('hidden');
-    } else {
-        swBtnStart.classList.remove('hidden');
-        swBtnPause.classList.add('hidden');
-        swBtnStart.textContent = stopwatch.elapsed > 0 ? "Resume" : "Start";
+  
+    countdownInitialMs = configuredMs;
+    openCountdownRun();
+  }
+  
+  function startCountdown() {
+    if (countdownRunning) {
+      return;
     }
-}
-
-swBtnStart.addEventListener('click', () => {
-    stopwatch.start();
-    toggleSwControls(true);
-});
-
-swBtnPause.addEventListener('click', () => {
-    stopwatch.pause();
-    toggleSwControls(false);
-});
-
-document.getElementById('sw-clear').addEventListener('click', () => {
-    stopwatch.pause();
-    stopwatch.reset();
-    toggleSwControls(false);
-});
-
-// --- Countdown Setup Implementation ---
-let cdBuffer = "";
-const cdSetupDisplay = document.getElementById('cd-setup-time');
-
-function updateCdSetupDisplay() {
-    let padded = cdBuffer.padStart(6, '0');
-    let h = padded.slice(0, 2);
-    let m = padded.slice(2, 4);
-    let s = padded.slice(4, 6);
-    cdSetupDisplay.textContent = `${h}:${m}:${s}`;
-}
-
-document.querySelectorAll('.keypad .key-btn[data-val]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-        if (cdBuffer.length < 6) {
-            // prevent leading zeros in buffer logically unless needed
-            if (cdBuffer === "" && e.target.dataset.val === "0") return;
-            cdBuffer += e.target.dataset.val;
-            updateCdSetupDisplay();
-        }
-    });
-});
-
-document.getElementById('cd-setup-clear').addEventListener('click', () => {
-    cdBuffer = "";
-    updateCdSetupDisplay();
-});
-
-document.getElementById('cd-setup-set').addEventListener('click', () => {
-    let padded = cdBuffer.padStart(6, '0');
-    let h = parseInt(padded.slice(0, 2), 10);
-    let m = parseInt(padded.slice(2, 4), 10);
-    let s = parseInt(padded.slice(4, 6), 10);
-    
-    let totalMs = (h * 3600 + m * 60 + s) * 1000;
-    
-    if (totalMs === 0) return; // don't start 0 timer
-
-    countdown.setupCountdown(totalMs);
-    cdBtnStart.textContent = "Start";
-    toggleCdControls(false);
-    showScreen('cdRunning');
-});
-
-// --- Countdown Running Implementation ---
-const cdMainDisplay = document.getElementById('cd-time');
-const cdMsDisplay = document.getElementById('cd-ms');
-const cdBtnStart = document.getElementById('cd-start');
-const cdBtnPause = document.getElementById('cd-pause');
-
-const countdown = new Timer((timeMs) => {
-    const formatted = formatTime(timeMs);
-    cdMainDisplay.textContent = formatted.main;
-    cdMsDisplay.textContent = formatted.ms;
-}, () => {
-    // On Complete
-    toggleCdControls(false);
-    cdBtnStart.textContent = "Done";
-});
-
-function toggleCdControls(running) {
-    if (running) {
-        cdBtnStart.classList.add('hidden');
-        cdBtnPause.classList.remove('hidden');
-    } else {
-        cdBtnStart.classList.remove('hidden');
-        cdBtnPause.classList.add('hidden');
-        if (countdown.getCurrentTime() > 0) {
-            cdBtnStart.textContent = countdown.elapsed > 0 ? "Resume" : "Start";
-        }
+  
+    if (countdownRemainingMs <= 0) {
+      countdownRemainingMs = countdownInitialMs;
     }
-}
-
-cdBtnStart.addEventListener('click', () => {
-    if (countdown.getCurrentTime() <= 0) return;
-    countdown.start();
-    toggleCdControls(true);
-});
-
-cdBtnPause.addEventListener('click', () => {
-    countdown.pause();
-    toggleCdControls(false);
-});
-
-document.getElementById('cd-clear').addEventListener('click', () => {
-    countdown.pause();
-    countdown.reset();
-    showScreen('cdSetup');
-});
-
-// Init setup display
-updateCdSetupDisplay();
+  
+    if (countdownRemainingMs <= 0) {
+      setCountdownRunStatus("Please configure a valid countdown first.");
+      return;
+    }
+  
+    clearCountdownInterval();
+    countdownRunning = true;
+    countdownLastTick = Date.now();
+    setCountdownRunStatus("");
+  
+    countdownIntervalId = setInterval(() => {
+      const now = Date.now();
+      const delta = now - countdownLastTick;
+      countdownLastTick = now;
+  
+      countdownRemainingMs -= delta;
+  
+      if (countdownRemainingMs <= 0) {
+        countdownRemainingMs = 0;
+        clearCountdownInterval();
+        countdownRunning = false;
+        setCountdownRunStatus("Countdown finished.");
+      }
+  
+      updateCountdownRunDisplay();
+    }, 10);
+  }
+  
+  function pauseCountdown() {
+    if (!countdownRunning) {
+      return;
+    }
+  
+    clearCountdownInterval();
+    countdownRunning = false;
+    setCountdownRunStatus("Paused.");
+  }
+  
+  function clearCountdownRun() {
+    clearCountdownInterval();
+    countdownRunning = false;
+    countdownRemainingMs = 0;
+    countdownInitialMs = 0;
+    countdownInputBuffer = "";
+    updateCountdownRunDisplay();
+    setCountdownRunStatus("");
+    updateCountdownSetupDisplay();
+    showScreen(STATES.COUNTDOWN_SETUP);
+  }
+  
+  goStopwatch.addEventListener("click", openStopwatch);
+  goCountdown.addEventListener("click", openCountdownSetup);
+  
+  stopwatchBackBtn.addEventListener("click", goToMenu);
+  stopwatchStartBtn.addEventListener("click", startStopwatch);
+  stopwatchPauseBtn.addEventListener("click", pauseStopwatch);
+  stopwatchClearBtn.addEventListener("click", clearStopwatch);
+  
+  countdownSetupBackBtn.addEventListener("click", goToMenu);
+  countdownClearSetupBtn.addEventListener("click", clearCountdownSetup);
+  countdownSetBtn.addEventListener("click", confirmCountdownSetup);
+  
+  keypad.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) {
+      return;
+    }
+  
+    const digit = target.dataset.digit;
+    if (digit) {
+      appendCountdownDigit(digit);
+    }
+  });
+  
+  countdownRunBackBtn.addEventListener("click", goToMenu);
+  countdownStartBtn.addEventListener("click", startCountdown);
+  countdownPauseBtn.addEventListener("click", pauseCountdown);
+  countdownClearRunBtn.addEventListener("click", clearCountdownRun);
+  
+  updateStopwatchDisplay();
+  updateCountdownSetupDisplay();
+  updateCountdownRunDisplay();
+  showScreen(STATES.MENU);
